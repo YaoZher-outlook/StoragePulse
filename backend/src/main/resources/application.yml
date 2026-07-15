@@ -44,6 +44,13 @@ storagepulse:
   jwt:
     secret: ${JWT_SECRET:StoragePulseDemoJwtSecretMustBeAtLeast32BytesLong2026}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:7200}
+  registration:
+    enabled: ${REGISTRATION_ENABLED:false}
+    code-ttl-seconds: ${REGISTRATION_CODE_TTL_SECONDS:600}
+    resend-cooldown-seconds: ${REGISTRATION_RESEND_COOLDOWN_SECONDS:60}
+    max-verify-attempts: ${REGISTRATION_MAX_VERIFY_ATTEMPTS:5}
+    code-pepper: ${REGISTRATION_CODE_PEPPER:${JWT_SECRET:StoragePulseDemoRegistrationPepperMustBe32Bytes2026}}
+    mail-mode: ${REGISTRATION_MAIL_MODE:disabled}
   simulation:
     enabled: ${SIMULATION_ENABLED:true}
     tick-ms: ${SIMULATION_TICK_MS:200}
@@ -69,3 +76,12 @@ logging:
   level:
     com.storagepulse: INFO
     org.apache.kafka.clients.NetworkClient: WARN
+---
+spring:
+  config:
+    activate:
+      on-profile: demo
+storagepulse:
+  registration:
+    enabled: ${REGISTRATION_ENABLED:true}
+    mail-mode: ${REGISTRATION_MAIL_MODE:log}

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, warehouseApi, type AgvMutation, type ShelfMutation } from './api'
+import { persistAuthSession } from '@/utils/authSession'
 
 function jsonResponse(value: unknown, status = 200) {
   return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } })
@@ -7,7 +8,9 @@ function jsonResponse(value: unknown, status = 200) {
 
 describe('warehouse REST contract', () => {
   beforeEach(() => {
-    localStorage.setItem('storagepulse.token', 'jwt-test-token')
+    localStorage.clear()
+    sessionStorage.clear()
+    persistAuthSession('jwt-test-token', 'admin', true)
   })
 
   it('sends the complete backend AGV request DTO', async () => {

@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useRealtimeStore } from './realtime'
 import type { RealtimeEnvelope } from '@/types/warehouse'
+import { AUTH_SESSION_INVALID_EVENT, persistAuthSession } from '@/utils/authSession'
 
 function telemetry(sequence: number, x: number): RealtimeEnvelope {
   return {
@@ -16,6 +17,8 @@ function telemetry(sequence: number, x: number): RealtimeEnvelope {
 
 describe('realtime warehouse store', () => {
   beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
     setActivePinia(createPinia())
     vi.useFakeTimers()
   })
@@ -67,18 +70,18 @@ describe('realtime warehouse store', () => {
   })
 
   it('clears an expired session instead of entering fake data mode', async () => {
-    localStorage.setItem('storagepulse.token', 'expired')
+    persistAuthSession('expired', 'admin', true)
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: 'expired' }), {
       status: 401, headers: { 'Content-Type': 'application/json' },
     })))
     const unauthorized = vi.fn()
-    window.addEventListener('storagepulse:unauthorized', unauthorized)
+    window.addEventListener(AUTH_SESSION_INVALID_EVENT, unauthorized)
     const store = useRealtimeStore()
 
     await expect(store.refreshSnapshot()).rejects.toMatchObject({ status: 401 })
     expect(localStorage.getItem('storagepulse.token')).toBeNull()
     expect(unauthorized).toHaveBeenCalledOnce()
-    window.removeEventListener('storagepulse:unauthorized', unauthorized)
+    window.removeEventListener(AUTH_SESSION_INVALID_EVENT, unauthorized)
   })
 
   it('advances deterministic demo telemetry when explicitly enabled', () => {

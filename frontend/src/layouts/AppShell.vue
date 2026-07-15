@@ -30,11 +30,9 @@ const currentTitle = computed(() => String(route.meta.title ?? 'StoragePulse'))
 onMounted(() => {
   realtime.connect()
   clockTimer = window.setInterval(() => (clock.value = new Date()), 1_000)
-  window.addEventListener('storagepulse:unauthorized', logout)
 })
 onUnmounted(() => {
   if (clockTimer) window.clearInterval(clockTimer)
-  window.removeEventListener('storagepulse:unauthorized', logout)
   realtime.disconnect()
 })
 

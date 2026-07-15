@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { ApiError, warehouseApi } from '@/services/api'
 import { WarehouseStompClient } from '@/services/stomp'
+import { readAuthSession } from '@/utils/authSession'
 import type {
   Agv,
   AgvStatus,
@@ -254,9 +255,6 @@ export const useRealtimeStore = defineStore('realtime', () => {
     } catch (error) {
       backendAvailable.value = false
       if (error instanceof ApiError && [401, 403].includes(error.status)) {
-        localStorage.removeItem('storagepulse.token')
-        localStorage.removeItem('storagepulse.user')
-        window.dispatchEvent(new CustomEvent('storagepulse:unauthorized'))
         throw error
       }
       if (!(error instanceof TypeError)) console.warn('[REST] snapshot refresh failed', error)
@@ -345,7 +343,7 @@ export const useRealtimeStore = defineStore('realtime', () => {
   function connect() {
     if (connectRequested) return
     connectRequested = true
-    const sessionToken = localStorage.getItem('storagepulse.token') ?? ''
+    const sessionToken = readAuthSession().token
     const url = import.meta.env.VITE_WS_URL?.trim()
     if (!url || sessionToken.startsWith('demo-')) {
       startSimulation()

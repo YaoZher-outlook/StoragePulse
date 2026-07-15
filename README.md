@@ -10,8 +10,8 @@ StoragePulse 是一个面向课程答辩的 3D 智慧仓储实时调度平台。
 - Kafka Outbox 事件发布、消费幂等和失败重试
 - Redis 最新状态、在线时间与重复告警抑制
 - WebSocket/STOMP 实时遥测、任务、告警和技术指标
-- 48 帧 1600×900 WebP 滚动叙事、弹簧惯性切帧与相邻帧混合
-- 图片序列到实时 3D 的沉浸式衔接，并为 `prefers-reduced-motion` 提供低动态降级
+- 48 帧 1600×900 WebP 滚动叙事、松手余速切帧与 14 帧 ImageBitmap LRU
+- 单帧离散绘制的沉浸式首页，实时 3D 独立放在驾驶舱，并为 `prefers-reduced-motion` 提供低动态降级
 
 ## 目录
 
@@ -30,14 +30,23 @@ docs/       架构、接口和答辩演示文档
 - MySQL 8.4，当前开发端口为 `43306`
 - Docker Desktop，用于 Redis 和 Kafka
 
-## 首次启动
+## 一键启动
 
 ```powershell
-.\scripts\bootstrap-db.ps1
 .\scripts\start-demo.ps1
 ```
 
-`bootstrap-db.ps1` 会在创建或更新数据库用户后，将当前连接参数写入 `.env`。首次安装也可以显式执行：
+`start-demo.ps1` 会依次检查 MySQL、Docker、Redis、Kafka、前端依赖和端口占用，等待前后端健康后自动打开浏览器。首次运行如果检测到数据库账号未初始化，会在本机安全提示中要求输入 MySQL root 密码；root 密码不会保存，脚本只会把应用账号配置写入 `.env`。
+
+桌面上的 `StoragePulse-OneClick-Start.cmd` 与上述命令等价，可以直接双击。启动失败时窗口会保留，并显示 `logs/` 中的后端或前端日志。
+
+也可以单独初始化数据库：
+
+```powershell
+.\scripts\bootstrap-db.ps1
+```
+
+首次安装也可以显式执行：
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -60,11 +69,11 @@ StoragePulse@2026
 停止项目：
 
 ```powershell
-# 先在 start-demo 终端按 Ctrl+C，停止前后端
+# 在 start-demo 终端按 Ctrl+C，或从另一个终端执行：
 .\scripts\stop-demo.ps1
 ```
 
-更多说明见 [架构文档](docs/architecture.md)、[数据库 ER 图](docs/er.md)、[接口约定](docs/api.md)和[答辩演示脚本](docs/demo.md)。
+更多说明见 [架构文档](docs/architecture.md)、[数据库 ER 图](docs/er.md)、[接口约定](docs/api.md)、[答辩演示脚本](docs/demo.md)和[Blender 帧序列工程提示词](docs/blender-sequence-master-prompt.md)。
 
 ## 开发命令
 
@@ -85,6 +94,8 @@ pnpm capture:frames
 ```
 
 该命令在 `frontend/public/frames` 生成 48 张 1600×900 WebP，并校验总大小不超过 12 MB；生成帧默认不提交。
+
+如果要把首页素材升级为 Blender 电影级预渲染序列，先按 [Blender 帧序列工程提示词](docs/blender-sequence-master-prompt.md)建立脚本化建模与渲染流水线。Blender 提升的是素材质感；浏览器流畅度仍由单帧绘制、有限并发和 ImageBitmap LRU 保证。
 
 ## 依赖目录安全清理
 

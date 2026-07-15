@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-apps.ps1",
     "dev:backend": "mvn -f backend/pom.xml spring-boot:run",
-    "dev:frontend": "pnpm --filter storage-pulse-frontend dev --host 127.0.0.1",
+    "dev:frontend": "pnpm --filter storage-pulse-frontend dev --host 127.0.0.1 --strictPort",
     "capture:frames": "pnpm --filter storage-pulse-frontend capture:frames",
     "test": "pnpm run test:frontend && pnpm run test:backend",
     "test:frontend": "pnpm --filter storage-pulse-frontend test",

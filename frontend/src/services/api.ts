@@ -6,6 +6,37 @@ import type {
   TimelineEvent,
   WarehouseTask,
 } from '@/types/warehouse'
+import { invalidateAuthSession, readAuthSession } from '@/utils/authSession'
+
+export interface AuthSessionResponse {
+  accessToken: string
+  tokenType: 'Bearer' | string
+  expiresIn: number
+  username: string
+  email?: string
+  roles: string[]
+}
+
+export interface CurrentUserResponse {
+  username: string
+  email?: string
+  roles: string[]
+  expiresAt?: string
+}
+
+export interface RegisterCommand {
+  username: string
+  email: string
+  password: string
+  verificationCode: string
+}
+
+export interface VerificationCodeResponse {
+  accepted: boolean
+  expiresIn: number
+  retryAfter: number
+  delivery: 'SMTP' | 'DEVELOPMENT_LOG'
+}
 
 export interface AgvResource {
   id: number
@@ -82,7 +113,7 @@ export class ApiError extends Error {
 type ApiEnvelope<T> = { data?: T; message?: string; traceId?: string } & Partial<T>
 
 function token() {
-  return localStorage.getItem('storagepulse.token')
+  return readAuthSession().token
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -94,15 +125,26 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers })
   const body = response.status === 204 ? undefined : await response.json().catch(() => undefined) as ApiEnvelope<T> | undefined
   if (!response.ok) {
+    const isCredentialAttempt = path === '/auth/login' || path === '/auth/register'
+    if (response.status === 401 && !isCredentialAttempt) invalidateAuthSession('unauthorized')
     throw new ApiError(body?.message ?? `请求失败 (${response.status})`, response.status, body?.traceId)
   }
   return (body && 'data' in body && body.data !== undefined ? body.data : body) as T
 }
 
 export const warehouseApi = {
-  login: (username: string, password: string) => request<{ token?: string; accessToken?: string; username?: string; user?: { username?: string } }>('/auth/login', {
+  login: (username: string, password: string) => request<AuthSessionResponse>('/auth/login', {
     method: 'POST', body: JSON.stringify({ username, password }),
   }),
+  currentUser: () => request<CurrentUserResponse>('/auth/me'),
+  registration: {
+    requestCode: (email: string) => request<VerificationCodeResponse>('/auth/register/code', {
+      method: 'POST', body: JSON.stringify({ email }),
+    }),
+    register: (input: RegisterCommand) => request<AuthSessionResponse>('/auth/register', {
+      method: 'POST', body: JSON.stringify(input),
+    }),
+  },
   snapshot: () => request<DashboardSnapshot>('/dashboard/snapshot'),
   agvs: {
     list: () => request<AgvResource[]>('/agvs'),

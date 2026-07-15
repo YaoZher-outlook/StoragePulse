@@ -8,8 +8,10 @@ import java.time.LocalDateTime;
 public class SysUser {
     private Long id;
     private String username;
+    private String email;
     private String passwordHash;
     private String role;
     private Boolean enabled;
+    private LocalDateTime emailVerifiedAt;
     private LocalDateTime createdAt;
 }
