@@ -1,0 +1,13 @@
+packages:
+  - frontend
+
+storeDir: .pnpm-store
+confirmModulesPurge: false
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

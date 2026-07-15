@@ -1,0 +1,12 @@
+.idea/
+*.iml
+.vscode/
+.env
+.env.local
+node_modules/
+.pnpm-store/
+dist/
+target/
+logs/
+*.log
+frontend/public/frames/*.webp

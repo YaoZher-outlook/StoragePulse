@@ -1,0 +1,17 @@
+{
+  "name": "storage-pulse-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-apps.ps1",
+    "dev:backend": "mvn -f backend/pom.xml spring-boot:run",
+    "dev:frontend": "pnpm --filter storage-pulse-frontend dev --host 127.0.0.1",
+    "capture:frames": "pnpm --filter storage-pulse-frontend capture:frames",
+    "test": "pnpm run test:frontend && pnpm run test:backend",
+    "test:frontend": "pnpm --filter storage-pulse-frontend test",
+    "test:backend": "mvn -f backend/pom.xml test",
+    "build": "pnpm run build:frontend && pnpm run build:backend",
+    "build:frontend": "pnpm --filter storage-pulse-frontend build",
+    "build:backend": "mvn -f backend/pom.xml package -DskipTests"
+  }
+}
